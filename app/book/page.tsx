@@ -10,17 +10,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { services, getServiceById } from '@/lib/services';
 import { addBooking, getAvailableTimeSlots } from '@/lib/bookings';
 import { format, addDays, isWeekend } from 'date-fns';
-import { Calendar, Clock, DollarSign, CheckCircle } from 'lucide-react';
+import { Calendar, Clock, CheckCircle, CalendarDays } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function BookPage() {
   const searchParams = useSearchParams();
   const preselectedService = searchParams.get('service');
   
   const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState(preselectedService || '');
+  const [selectedServices, setSelectedServices] = useState(preselectedService ? [preselectedService] : []);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
   const [availableSlots, setAvailableSlots] = useState([]);
@@ -49,23 +52,51 @@ export default function BookPage() {
     }
   }, [selectedDate]);
 
+  // Helper functions for managing multiple services
+  const addService = (serviceId) => {
+    if (!selectedServices.includes(serviceId)) {
+      setSelectedServices([...selectedServices, serviceId]);
+    }
+  };
+
+  const removeService = (serviceId) => {
+    setSelectedServices(selectedServices.filter(id => id !== serviceId));
+  };
+
+  const getTotalPrice = () => {
+    return selectedServices.reduce((total, serviceId) => {
+      const service = getServiceById(serviceId);
+      return total + (service?.price || 0);
+    }, 0);
+  };
+
+  const getTotalDuration = () => {
+    return selectedServices.reduce((total, serviceId) => {
+      const service = getServiceById(serviceId);
+      return total + (service?.duration || 0);
+    }, 0);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      const service = getServiceById(selectedService);
-      const booking = addBooking({
-        clientName: clientInfo.name,
-        clientEmail: clientInfo.email,
-        clientPhone: clientInfo.phone,
-        serviceId: selectedService,
-        serviceName: service?.name || '',
-        date: selectedDate,
-        time: selectedTime,
-        status: 'pending',
-        notes: clientInfo.notes
-      });
+      // Create a booking for each selected service
+      for (const serviceId of selectedServices) {
+        const service = getServiceById(serviceId);
+        const booking = addBooking({
+          clientName: clientInfo.name,
+          clientEmail: clientInfo.email,
+          clientPhone: clientInfo.phone,
+          serviceId: serviceId,
+          serviceName: service?.name || '',
+          date: selectedDate,
+          time: selectedTime,
+          status: 'pending',
+          notes: clientInfo.notes
+        });
+      }
 
       setBookingComplete(true);
     } catch (error) {
@@ -93,12 +124,29 @@ export default function BookPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-left space-y-2 text-sm text-gray-600 mb-6">
-                  <p><strong>Service:</strong> {getServiceById(selectedService)?.name}</p>
+                  <p><strong>Services:</strong></p>
+                  <div className="ml-4 space-y-1">
+                    {selectedServices.map((serviceId) => {
+                      const service = getServiceById(serviceId);
+                      return (
+                        <div key={serviceId} className="flex justify-between">
+                          <span>• {service?.name}</span>
+                          <span>R{service?.price}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="border-t border-gray-200 mt-2 pt-2">
+                    <div className="flex justify-between font-semibold">
+                      <span>Total:</span>
+                      <span>R{getTotalPrice()}</span>
+                    </div>
+                  </div>
                   <p><strong>Date:</strong> {format(new Date(selectedDate), 'MMMM d, yyyy')}</p>
                   <p><strong>Time:</strong> {selectedTime}</p>
                   <p><strong>Contact:</strong> {clientInfo.phone}</p>
                 </div>
-                <Button asChild className="w-full">
+                <Button asChild className="w-full bg-pink-500 hover:bg-pink-600 text-white font-semibold">
                   <a href="/">Return Home</a>
                 </Button>
               </CardContent>
@@ -120,7 +168,7 @@ export default function BookPage() {
               Book Your Appointment
             </h1>
             <p className="text-lg text-gray-600">
-              Follow the steps below to schedule your beauty treatment
+              Follow the steps below to schedule your hair appointment
             </p>
           </div>
 
@@ -130,13 +178,13 @@ export default function BookPage() {
               {[1, 2, 3, 4].map((stepNum) => (
                 <div key={stepNum} className="flex items-center">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                    step >= stepNum ? 'bg-purple-700 text-white' : 'bg-gray-200 text-gray-600'
+                    step >= stepNum ? 'bg-pink-500 text-white' : 'bg-gray-200 text-gray-600'
                   }`}>
                     {stepNum}
                   </div>
                   {stepNum < 4 && (
                     <div className={`w-12 h-1 ${
-                      step > stepNum ? 'bg-purple-700' : 'bg-gray-200'
+                      step > stepNum ? 'bg-pink-500' : 'bg-gray-200'
                     }`}></div>
                   )}
                 </div>
@@ -144,12 +192,12 @@ export default function BookPage() {
             </div>
           </div>
 
-          {/* Step 1: Select Service */}
+          {/* Step 1: Select Services */}
           {step === 1 && (
             <Card>
               <CardHeader>
-                <CardTitle>Select a Service</CardTitle>
-                <CardDescription>Choose the treatment you'd like to book</CardDescription>
+                <CardTitle>Select Services</CardTitle>
+                <CardDescription>Choose one or more services you'd like to book</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4">
@@ -157,35 +205,81 @@ export default function BookPage() {
                     <div
                       key={service.id}
                       className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                        selectedService === service.id
-                          ? 'border-purple-700 bg-purple-50'
+                        selectedServices.includes(service.id)
+                          ? 'border-pink-500 bg-pink-50'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
-                      onClick={() => setSelectedService(service.id)}
+                      onClick={() => {
+                        if (selectedServices.includes(service.id)) {
+                          removeService(service.id);
+                        } else {
+                          addService(service.id);
+                        }
+                      }}
                     >
                       <div className="flex justify-between items-start">
-                        <div>
-                          <h3 className="font-semibold text-gray-900">{service.name}</h3>
-                          <p className="text-sm text-gray-600 mt-1">{service.description}</p>
-                          <div className="flex items-center mt-2 text-sm text-gray-500">
-                            <Clock className="h-4 w-4 mr-1" />
-                            <span>{service.duration} min</span>
+                        <div className="flex items-start space-x-3">
+                          <div className={`w-5 h-5 rounded border-2 flex items-center justify-center mt-1 ${
+                            selectedServices.includes(service.id)
+                              ? 'bg-pink-500 border-pink-500'
+                              : 'border-gray-300'
+                          }`}>
+                            {selectedServices.includes(service.id) && (
+                              <div className="w-2 h-2 bg-white rounded-sm"></div>
+                            )}
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">{service.name}</h3>
+                            <p className="text-sm text-gray-600 mt-1">{service.description}</p>
+                            <div className="flex items-center mt-2 text-sm text-gray-500">
+                              <Clock className="h-4 w-4 mr-1" />
+                              <span>{service.duration} min</span>
+                            </div>
                           </div>
                         </div>
-                        <div className="flex items-center text-purple-700 font-bold">
-                          <DollarSign className="h-4 w-4" />
-                          <span>{service.price}</span>
+                        <div className="flex items-center text-pink-600 font-bold">
+                          <span className="text-lg">R</span>
+                          <span className="text-xl">{service.price}</span>
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
+
+                {/* Selected Services Summary */}
+                {selectedServices.length > 0 && (
+                  <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <h4 className="font-semibold text-gray-900 mb-3">Selected Services ({selectedServices.length})</h4>
+                    <div className="space-y-2">
+                      {selectedServices.map((serviceId) => {
+                        const service = getServiceById(serviceId);
+                        return (
+                          <div key={serviceId} className="flex justify-between items-center text-sm">
+                            <span className="text-gray-700">{service?.name}</span>
+                            <span className="font-semibold text-pink-600">R{service?.price}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="border-t border-gray-200 mt-3 pt-3">
+                      <div className="flex justify-between items-center font-semibold">
+                        <span>Total Duration:</span>
+                        <span>{getTotalDuration()} min</span>
+                      </div>
+                      <div className="flex justify-between items-center font-semibold text-lg text-pink-600">
+                        <span>Total Price:</span>
+                        <span>R{getTotalPrice()}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <Button
                   onClick={() => setStep(2)}
-                  disabled={!selectedService}
-                  className="w-full mt-6 bg-purple-700 hover:bg-purple-800"
+                  disabled={selectedServices.length === 0}
+                  className="w-full mt-6 bg-pink-500 hover:bg-pink-600 text-white font-semibold"
                 >
-                  Continue
+                  Continue with {selectedServices.length} service{selectedServices.length !== 1 ? 's' : ''}
                 </Button>
               </CardContent>
             </Card>
@@ -199,18 +293,44 @@ export default function BookPage() {
                 <CardDescription>Choose your preferred appointment date</CardDescription>
               </CardHeader>
               <CardContent>
-                <Select value={selectedDate} onValueChange={setSelectedDate}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a date" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableDates.map((date) => (
-                      <SelectItem key={date} value={date}>
-                        {format(new Date(date), 'EEEE, MMMM d, yyyy')}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label>Available Dates</Label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {availableDates.map((date) => (
+                        <button
+                          key={date}
+                          onClick={() => setSelectedDate(date)}
+                          className={`p-3 text-left rounded-lg border transition-all ${
+                            selectedDate === date
+                              ? 'border-pink-500 bg-pink-50 text-pink-700'
+                              : 'border-gray-200 hover:border-pink-300 text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <div className="font-medium">
+                            {format(new Date(date), 'EEEE')}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {format(new Date(date), 'MMMM d, yyyy')}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {selectedDate && (
+                    <div className="p-4 bg-pink-50 rounded-lg border border-pink-200">
+                      <div className="flex items-center space-x-2">
+                        <CalendarDays className="h-5 w-5 text-pink-600" />
+                        <span className="font-medium text-pink-700">Selected Date:</span>
+                      </div>
+                      <p className="text-pink-700 mt-1">
+                        {format(new Date(selectedDate), 'EEEE, MMMM d, yyyy')}
+                      </p>
+                    </div>
+                  )}
+                </div>
+                
                 <div className="flex gap-4 mt-6">
                   <Button variant="outline" onClick={() => setStep(1)} className="flex-1">
                     Back
@@ -218,7 +338,7 @@ export default function BookPage() {
                   <Button
                     onClick={() => setStep(3)}
                     disabled={!selectedDate}
-                    className="flex-1 bg-purple-700 hover:bg-purple-800"
+                    className="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-semibold"
                   >
                     Continue
                   </Button>
@@ -243,9 +363,9 @@ export default function BookPage() {
                       disabled={!slot.available}
                       className={`p-3 text-sm rounded-lg border transition-all ${
                         selectedTime === slot.time
-                          ? 'border-purple-700 bg-purple-700 text-white'
+                          ? 'border-pink-500 bg-pink-500 text-white'
                           : slot.available
-                          ? 'border-gray-200 hover:border-purple-300 text-gray-700'
+                          ? 'border-gray-200 hover:border-pink-300 text-gray-700'
                           : 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed'
                       }`}
                     >
@@ -260,7 +380,7 @@ export default function BookPage() {
                   <Button
                     onClick={() => setStep(4)}
                     disabled={!selectedTime}
-                    className="flex-1 bg-purple-700 hover:bg-purple-800"
+                    className="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-semibold"
                   >
                     Continue
                   </Button>
@@ -316,7 +436,7 @@ export default function BookPage() {
                       id="notes"
                       value={clientInfo.notes}
                       onChange={(e) => setClientInfo({ ...clientInfo, notes: e.target.value })}
-                      placeholder="Any allergies, preferences, or special requests..."
+                      placeholder="Any hair concerns, preferences, or special requests..."
                     />
                   </div>
 
@@ -324,11 +444,30 @@ export default function BookPage() {
                   <div className="bg-gray-50 p-4 rounded-lg">
                     <h4 className="font-semibold text-gray-900 mb-2">Booking Summary</h4>
                     <div className="space-y-1 text-sm text-gray-600">
-                      <p><strong>Service:</strong> {getServiceById(selectedService)?.name}</p>
+                      <p><strong>Services:</strong></p>
+                      <div className="ml-4 space-y-1">
+                        {selectedServices.map((serviceId) => {
+                          const service = getServiceById(serviceId);
+                          return (
+                            <div key={serviceId} className="flex justify-between">
+                              <span>• {service?.name}</span>
+                              <span>R{service?.price}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="border-t border-gray-200 mt-2 pt-2">
+                        <div className="flex justify-between font-semibold">
+                          <span>Total Duration:</span>
+                          <span>{getTotalDuration()} minutes</span>
+                        </div>
+                        <div className="flex justify-between font-semibold text-pink-600">
+                          <span>Total Price:</span>
+                          <span>R{getTotalPrice()}</span>
+                        </div>
+                      </div>
                       <p><strong>Date:</strong> {format(new Date(selectedDate), 'MMMM d, yyyy')}</p>
                       <p><strong>Time:</strong> {selectedTime}</p>
-                      <p><strong>Duration:</strong> {getServiceById(selectedService)?.duration} minutes</p>
-                      <p><strong>Price:</strong> R{getServiceById(selectedService)?.price}</p>
                     </div>
                   </div>
 
@@ -339,7 +478,7 @@ export default function BookPage() {
                     <Button
                       type="submit"
                       disabled={isSubmitting}
-                      className="flex-1 bg-purple-700 hover:bg-purple-800"
+                      className="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-semibold"
                     >
                       {isSubmitting ? 'Booking...' : 'Confirm Booking'}
                     </Button>

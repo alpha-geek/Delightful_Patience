@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
+    <main className="min-h-screen">
       <Header />
       <Hero />
       <Services />
@@ -16,6 +16,6 @@ export default function Home() {
       <Gallery />
       <Contact />
       <Footer />
-    </div>
+    </main>
   );
 }

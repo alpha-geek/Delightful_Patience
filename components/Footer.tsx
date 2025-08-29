@@ -1,81 +1,185 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 import Link from 'next/link';
-import { Phone, MapPin, Clock, Heart } from 'lucide-react';
 
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="col-span-1 md:col-span-2">
-            <h3 className="text-2xl font-bold text-rose-300 mb-4">
-              Delightful Patience Beauty Studio
-            </h3>
-            <p className="text-gray-300 mb-4 leading-relaxed">
-              Your premier destination for luxury beauty treatments in Cape Town. 
-              We're dedicated to enhancing your natural beauty with personalized 
-              care and professional expertise.
+      <div className="container mx-auto px-4 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* Brand */}
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-lg">DP</span>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">Delightful Patience</h3>
+                <p className="text-sm text-gray-400">Hair Studio</p>
+              </div>
+            </div>
+            <p className="text-gray-400 leading-relaxed">
+              Enhancing natural beauty since 2016. We're passionate about creating stunning looks that make you feel confident and beautiful.
             </p>
-            <div className="flex items-center text-gray-300">
-              <Heart className="h-4 w-4 mr-2 text-rose-300" />
-              <span>Enhancing natural beauty since 2019</span>
+            <div className="flex space-x-4">
+              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-pink-400 p-2">
+                <Facebook className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-pink-400 p-2">
+                <Instagram className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-pink-400 p-2">
+                <Twitter className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-pink-400 p-2">
+                <Youtube className="h-5 w-5" />
+              </Button>
             </div>
           </div>
 
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
-            <div className="space-y-2">
-              <Link href="/" className="block text-gray-300 hover:text-rose-300 transition-colors">
-                Home
-              </Link>
-              <Link href="#services" className="block text-gray-300 hover:text-rose-300 transition-colors">
-                Services
-              </Link>
-              <Link href="#about" className="block text-gray-300 hover:text-rose-300 transition-colors">
-                About
-              </Link>
-              <Link href="#gallery" className="block text-gray-300 hover:text-rose-300 transition-colors">
-                Gallery
-              </Link>
-              <Link href="/book" className="block text-gray-300 hover:text-rose-300 transition-colors">
-                Book Appointment
-              </Link>
-            </div>
+          {/* Quick Links */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-semibold text-white">Quick Links</h4>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="#about" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  Services
+                </Link>
+              </li>
+              <li>
+                <Link href="#gallery" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  Gallery
+                </Link>
+              </li>
+              <li>
+                <Link href="#contact" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/book" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  Book Appointment
+                </Link>
+              </li>
+            </ul>
           </div>
 
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Contact Info</h4>
+                     {/* Services */}
+           <div className="space-y-4">
+             <h4 className="text-lg font-semibold text-white">Our Services</h4>
+             <ul className="space-y-2">
+               <li>
+                 <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                   Hair Services
+                 </Link>
+               </li>
+               <li>
+                 <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                   Nail Services
+                 </Link>
+               </li>
+               <li>
+                 <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                   Beauty Services
+                 </Link>
+               </li>
+               <li>
+                 <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                   Bridal Services
+                 </Link>
+               </li>
+               <li>
+                 <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                   Skin Services
+                 </Link>
+               </li>
+               <li>
+                 <Link href="#services" className="text-gray-400 hover:text-pink-400 transition-colors">
+                   Consultations
+                 </Link>
+               </li>
+             </ul>
+           </div>
+
+          {/* Contact & Newsletter */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-semibold text-white">Contact Info</h4>
             <div className="space-y-3">
-              <div className="flex items-start">
-                <MapPin className="h-4 w-4 mr-2 mt-1 text-rose-300 flex-shrink-0" />
-                <div className="text-gray-300 text-sm">
-                  76 Main Road<br />
-                  Mowbray 7700<br />
-                  Cape Town
+              <div className="flex items-center space-x-3">
+                <MapPin className="h-5 w-5 text-pink-400" />
+                <div>
+                  <p className="text-gray-400 text-sm">76 Main Road, Mowbray 7700</p>
+                  <p className="text-gray-400 text-sm">Cape Town, South Africa</p>
                 </div>
               </div>
-              <div className="flex items-center">
-                <Phone className="h-4 w-4 mr-2 text-rose-300" />
-                <span className="text-gray-300 text-sm">(073) 769 7303</span>
+              <div className="flex items-center space-x-3">
+                <Phone className="h-5 w-5 text-pink-400" />
+                <a href="tel:(073) 769 7303" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  (073) 769 7303
+                </a>
               </div>
-              <div className="flex items-start">
-                <Clock className="h-4 w-4 mr-2 mt-1 text-rose-300 flex-shrink-0" />
-                <div className="text-gray-300 text-sm">
-                  Mon-Fri: 9AM-6PM<br />
-                  Sat: 9AM-4PM<br />
-                  Sun: Closed
+              <div className="flex items-center space-x-3">
+                <Mail className="h-5 w-5 text-pink-400" />
+                <a href="mailto:info@delightfulpatience.co.za" className="text-gray-400 hover:text-pink-400 transition-colors">
+                  info@delightfulpatience.co.za
+                </a>
+              </div>
+              <div className="flex items-center space-x-3">
+                <Clock className="h-5 w-5 text-pink-400" />
+                <div>
+                  <p className="text-gray-400 text-sm">Mon-Fri: 9AM-6PM</p>
+                  <p className="text-gray-400 text-sm">Sat: 9AM-4PM</p>
                 </div>
+              </div>
+            </div>
+
+            {/* Newsletter */}
+            <div className="pt-4">
+              <h5 className="text-sm font-semibold text-white mb-3">Newsletter</h5>
+              <div className="flex space-x-2">
+                <Input 
+                  placeholder="Your email" 
+                  className="bg-gray-800 border-gray-700 text-white placeholder-gray-400"
+                />
+                <Button size="sm" className="bg-pink-500 hover:bg-pink-600">
+                  Subscribe
+                </Button>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-          <p>&copy; 2024 Delightful Patience Beauty Studio. All rights reserved.</p>
-          <p className="mt-2 text-sm">
-            <Link href="/admin" className="hover:text-rose-300 transition-colors">
-              Admin Access
-            </Link>
-          </p>
+        {/* Bottom Bar */}
+        <div className="border-t border-gray-800 mt-12 pt-8">
+          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div className="text-gray-400 text-sm">
+              © 2024 Delightful Patience Hair Studio. All rights reserved.
+            </div>
+            <div className="flex space-x-6 text-sm">
+              <Link href="#" className="text-gray-400 hover:text-pink-400 transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="#" className="text-gray-400 hover:text-pink-400 transition-colors">
+                Terms of Service
+              </Link>
+              <Link href="#" className="text-gray-400 hover:text-pink-400 transition-colors">
+                Cookie Policy
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
